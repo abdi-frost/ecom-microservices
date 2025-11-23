@@ -14,7 +14,7 @@ class UserService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"User with email {email} not found"
             )
-        return DataResponse[UserRead](data=UserRead.from_orm(user))
+        return DataResponse[UserRead](data=UserRead.model_validate(user))
     
     @staticmethod
     def get_user_by_id(db_session: Session, id) -> DataResponse[UserRead]:
@@ -24,14 +24,14 @@ class UserService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"User with id {id} not found"
             )
-        return DataResponse[UserRead](data=UserRead.from_orm(user))
+        return DataResponse[UserRead](data=UserRead.model_validate(user))
     
     @staticmethod
     def get_all_users(db_session: Session, limit: int, skip: int) -> ListResponse[UserRead]:
         try:
             users, total = user_repository.get_users(db_session, limit=limit, skip=skip)
             return ListResponse[UserRead](
-                data=[UserRead.from_orm(user) for user in users],
+                data=[UserRead.model_validate(user) for user in users],
                 total=total,
                 limit=limit,
                 page=skip // limit + 1
@@ -53,7 +53,7 @@ class UserService:
         try:
             user = user_repository.create_user(db_session, user_create)
             return DataResponse[UserRead](
-                data=UserRead.from_orm(user),
+                data=UserRead.model_validate(user),
                 message="User created successfully"
             )
         except Exception as e:
@@ -71,9 +71,9 @@ class UserService:
                 detail=f"User with id {user_id} not found"
             )
         try:
-            updated_user = user_repository.update_user(db_session, user, user_update)
+            updated_user = user_repository.update_user(db_session, user_id, user_update)
             return DataResponse[UserRead](
-                data=UserRead.from_orm(updated_user),
+                data=UserRead.model_validate(updated_user),
                 message="User updated successfully"
             )
         except Exception as e:

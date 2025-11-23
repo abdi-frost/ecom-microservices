@@ -17,9 +17,7 @@ class UserRead(BaseModel):
     role: str
     created_at: datetime
     updated_at: datetime
-
-    class Config:
-        from_attributes = True  # Important: lets Pydantic read SQLAlchemy models directly
+    model_config = dict(from_attributes=True)
 
 # Optional: for updating user info
 class UserUpdate(BaseModel):

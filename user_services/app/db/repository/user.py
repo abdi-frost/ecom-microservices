@@ -39,9 +39,13 @@ def create_user(db: Session, user_create: UserCreate) -> User:
         db.rollback()
         raise RuntimeError(f"Error creating user: {error}")
 
-def update_user(db: Session, user_update: UserUpdate) -> User:
+def update_user(db: Session, user_id: str, user_update: UserUpdate) -> User | None:
     try:
-        db.add(user_update)
+        user = db.query(User).filter(User.id == user_id).first()
+        if not user:
+            return None
+        for field, value in user_update.model_dump(exclude_unset=True).items():
+            setattr(user, field, value)
         db.commit()
         db.refresh(user)
         return user
